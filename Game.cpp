@@ -56,7 +56,35 @@ void Game::openCell(int row, int col) {
     if (!minesPlaced) putMines(row, col);
 
     opened[row][col] = true;
-    if (field[row][col] == -1) dead = true;
+    if (field[row][col] == -1) {
+        dead = true;
+        return;
+    }
+
+    // If there are no mines nearby, open the neighboring cells too.
+    if (field[row][col] == 0) {
+        bool changed = true;
+        while (changed) {
+            changed = false;
+            for (int r = 0; r < SIZE; r++) {
+                for (int c = 0; c < SIZE; c++) {
+                    if (!opened[r][c] || field[r][c] != 0) continue;
+
+                    for (int nextRow = r - 1; nextRow <= r + 1; nextRow++) {
+                        for (int nextCol = c - 1; nextCol <= c + 1; nextCol++) {
+                            if (nextRow >= 0 && nextRow < SIZE &&
+                                nextCol >= 0 && nextCol < SIZE &&
+                                field[nextRow][nextCol] != -1 &&
+                                !opened[nextRow][nextCol] && !flags[nextRow][nextCol]) {
+                                opened[nextRow][nextCol] = true;
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 void Game::flagCell(int row, int col) {
